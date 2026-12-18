@@ -3,9 +3,7 @@ const dialog = document.querySelector('dialog')
 const player = document.querySelector('#player')
 const speed = document.querySelector('select')
 const toggle = document.querySelector('#toggle')
-const more = document.querySelector('#more')
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
-const mobile = window.matchMedia('(max-width: 600px)')
 let paused = reduced.matches || navigator.connection?.saveData
 
 function updatePreviews() {
@@ -28,14 +26,6 @@ const observer = new IntersectionObserver(entries => {
   for (const {target, isIntersecting} of entries) target.dataset.visible = isIntersecting ? 'yes' : ''
   updatePreviews()
 })
-function setPosters() {
-  previews.forEach(video => {
-    const base = video.closest('a').href.slice(0,-4)
-    video.poster = base + (mobile.matches ? '-both.jpg' : '.jpg')
-  })
-}
-setPosters()
-mobile.addEventListener('change', setPosters)
 previews.forEach(video => observer.observe(video))
 toggle.hidden = false
 toggle.addEventListener('click', () => {
@@ -47,17 +37,16 @@ reduced.addEventListener('change', () => {
   updatePreviews()
 })
 document.addEventListener('visibilitychange', updatePreviews)
-more.addEventListener('toggle', () => {
-  more.querySelector('summary span').textContent = more.open ? 'Show featured tasks only' : 'Show all 10 tasks'
-})
 
 function openClip(event, clip) {
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
   event.preventDefault()
-  const {instruction, meta} = clip.dataset
-  document.querySelector('#video-title').textContent = clip.querySelector('strong').textContent
+  const {instruction, meta, task} = clip.dataset
+  const title = clip.querySelector('strong').textContent
+  dialog.classList.toggle('wide', Boolean(task))
+  document.querySelector('#video-title').textContent = task ? task + ' · ' + title : title
   document.querySelector('#instruction').textContent = instruction
-  document.querySelector('#metadata').textContent = (meta || 'Simulation') + ' · External and wrist views'
+  document.querySelector('#metadata').textContent = meta || 'Simulation · External and wrist views'
   speed.parentElement.hidden = !meta
   speed.value = '1'
   player.src = clip.href
@@ -69,7 +58,7 @@ function openClip(event, clip) {
 document.querySelectorAll('.clip').forEach(clip => {
   clip.addEventListener('click', event => openClip(event, clip))
 })
-document.querySelector('#replay').addEventListener('click', event => openClip(event, document.querySelector('.clip')))
+document.querySelector('#replay').addEventListener('click', event => openClip(event, document.querySelector('#demos .clip')))
 speed.addEventListener('change', () => player.playbackRate = Number(speed.value))
 document.querySelector('#close').addEventListener('click', () => dialog.close())
 dialog.addEventListener('click', event => {

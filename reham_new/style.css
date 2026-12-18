@@ -7,10 +7,10 @@ h1,h2,h3,p,figure{margin:0}
 h1,h2,h3{line-height:1.22;letter-spacing:-.033em;text-wrap:balance;font-weight:640}
 h2{font-size:1.75rem}
 h3{font-size:1.3rem;margin-top:2rem}
-a,button,summary{color:var(--blue);text-decoration:none;cursor:pointer}
+a,button{color:var(--blue);text-decoration:none;cursor:pointer}
 button,select{font:inherit;background:none;border:0;padding:0}
-a:hover,button:hover,summary:hover{text-decoration:underline;text-underline-offset:4px}
-a:focus-visible,button:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid #4b79d1;outline-offset:4px}
+a:hover,button:hover{text-decoration:underline;text-underline-offset:4px}
+a:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid #4b79d1;outline-offset:4px}
 header{text-align:center;margin:clamp(2.25rem,4.15vw,4.25rem) auto 2.6rem}
 h1{font-size:clamp(2.25rem,3.53vw,3.32rem);line-height:1.125;letter-spacing:-.045em}
 h1 span:first-child{font-weight:740;color:var(--blue)}
@@ -25,22 +25,25 @@ section{margin:0 auto 3.25rem}
 #toggle:not([hidden]){display:flex;align-items:center;gap:.4rem;font-size:.91rem;font-weight:500;color:#424f65}
 #toggle svg{width:17px;height:17px}
 .grid,.sequence{display:grid;grid-template-columns:repeat(3,1fr);gap:1.55rem 1.1rem;margin-top:1.2rem}
+.episode{margin-top:1.5rem}
+.episode+.episode{margin-top:2rem}
+.task{display:flex;align-items:baseline;justify-content:space-between;gap:.35rem 1rem;flex-wrap:wrap}
+.task h3{font-size:1.105rem;font-weight:565;letter-spacing:-.018em;margin:0;line-height:1.42;text-wrap:pretty}
+.task span{font-size:.865rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.featured{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:.75rem}
+.featured .frame{aspect-ratio:16/9;background:#0d1420}
+.featured .frame svg{width:28px;height:28px;bottom:6px;right:6px;padding:5px}
+.featured .clip strong{font-weight:540;font-size:.99rem}
+#demos .note{max-width:780px}
 .clip{text-align:center;display:block;color:inherit;line-height:1.45}
 .clip:hover{text-decoration:none;color:var(--blue)}
 .frame{display:block;position:relative;aspect-ratio:1/1;overflow:hidden;background:#e8ebf0;border-radius:6px}
-.frame img,.frame video{display:block;width:100%;height:100%;object-fit:cover;object-position:left center;position:absolute}
+.frame img,.frame video{display:block;width:100%;height:100%;object-fit:contain;position:absolute}
 .frame svg{position:absolute;bottom:10px;right:10px;width:32px;height:32px;background:#101621a8;padding:6px;border-radius:50%;color:#fff}
 .clip:hover svg{background:#101621e8}
 .clip strong{display:block;font-weight:600;font-size:1.04rem;letter-spacing:-.016em;margin-top:.65rem}
-.clip small{display:block;font-size:.82rem;margin-top:.14rem;color:var(--muted);font-variant-numeric:tabular-nums}
 .note{color:var(--muted);font-size:.91rem;text-align:center;margin:1.4rem auto 0;line-height:1.6;text-wrap:pretty}
-details{text-align:center}
-summary{display:inline-flex;align-items:center;list-style:none;font-size:.97rem;font-weight:550;padding:.75rem .5rem .25rem;gap:.7rem}
-summary::-webkit-details-marker{display:none}
-summary:after{content:"";width:.42rem;height:.42rem;border:solid currentColor;border-width:0 1.7px 1.7px 0;transform:translateY(-2px) rotate(45deg)}
-details[open] summary:after{transform:translateY(2px) rotate(225deg)}
-.other,.sequence{grid-template-columns:repeat(4,1fr)}
-.other{margin-bottom:.65rem}
+.sequence{grid-template-columns:repeat(4,1fr)}
 .reading p{margin-top:1rem;font-size:1.065rem;line-height:1.73;color:#364154;letter-spacing:-.008em;text-wrap:pretty}
 .transit{color:#16745a}
 .contact{color:#aa4c12}
@@ -78,6 +81,8 @@ b{font-weight:620}
 .extras+.reading{margin-top:2.6rem}
 footer{border-top:1px solid var(--rule);padding:1.6rem 0 2.5rem;font-size:.9rem;flex-wrap:wrap}
 dialog{color:inherit;width:min(1080px,94vw);max-width:none;max-height:95dvh;padding:1.35rem;border:0;border-radius:10px}
+dialog.wide{width:min(1470px,96vw)}
+dialog.wide #player{aspect-ratio:16/9;max-height:70dvh}
 dialog::backdrop{background:#111622bc}
 body:has(dialog[open]){overflow:hidden}
 dialog h2{font-size:1.35rem}
@@ -87,7 +92,6 @@ dialog h2{font-size:1.35rem}
 .info{margin-top:.9rem;font-size:.9rem;color:var(--muted);flex-wrap:wrap;gap:.5rem}
 select{color:var(--blue);cursor:pointer}
 @media(max-width:940px){
-  .other{grid-template-columns:repeat(3,1fr)}
   .loop{--gap:2rem}
   .node{padding:.65rem}
   .grid,.sequence{gap:1.3rem .8rem}
@@ -98,8 +102,7 @@ select{color:var(--blue);cursor:pointer}
   h1 br{display:none}
   header p,.reading p{font-size:1rem}
   nav{font-size:.94rem;gap:.45rem 1.1rem}
-  .other,.sequence{grid-template-columns:repeat(2,1fr)}
-  .clip small{font-size:.785rem}
+  .sequence{grid-template-columns:repeat(2,1fr)}
   .clip strong{font-size:.96rem}
   .flow{display:flex;flex-direction:column;gap:1.45rem;align-items:stretch}
   .loop .node{padding:.85rem 1rem}
@@ -119,12 +122,11 @@ select{color:var(--blue);cursor:pointer}
   #demos h2{font-size:1.18rem}
   #toggle:not([hidden]){font-size:.82rem;gap:.17rem}
   .heading{gap:.35rem}
+  .task h3{font-size:1rem}
+  .task span{font-size:.82rem}
   .featured,.extras{grid-template-columns:1fr}
-  .featured .frame{aspect-ratio:2}
-  .featured .frame video{object-fit:contain;background:#13171c}
   .featured .clip strong,.extras strong{font-size:1rem;margin-top:.42rem}
   .note{font-size:.88rem}
-  .other .clip small{font-size:.78rem}
   .sequence figcaption{font-size:.89rem}
   section{margin-bottom:2.55rem}
   dialog{padding:1rem}
