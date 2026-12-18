@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ReHAM: Receding-Horizon Harness for Agentic Manipulation</title>
-  <meta name="description" content="How ReHAM combines foundation-model agents with motion planning and compliant control. View voxel maps and TRACE motion planning for two LIBERO-10 Collision tasks, a real-robot study, and follow-up experiments.">
+  <meta name="description" content="How ReHAM combines foundation-model agents with motion planning and compliant control. View voxel maps and TRACE motion planning for two LIBERO-10 Collision tasks, a real-robot study, reactive manipulation, and autonomous exploration.">
   <link rel="canonical" href="https://seanliu7081.github.io/reham_new/">
   <link rel="preload" href="assets/inter.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=voxel">
+  <link rel="stylesheet" href="style.css?v=exploration">
   <script defer src="script.js?v=voxel"></script>
 </head>
 <body>
@@ -25,7 +25,8 @@
         <a href="#motivation">Motivation</a>
         <a href="#design">System design</a>
         <a href="#robot">Real robot</a>
-        <a href="#extensions">Extensions</a>
+        <a href="#reactive">Reactive</a>
+        <a href="#exploration">Exploration</a>
         <a href="https://github.com/seanliu7081/Libero10-Collision">Benchmark</a>
       </nav>
     </header>
@@ -103,46 +104,63 @@
       </div>
       <a class="photo" href="assets/piper.png" target="_blank" rel="noopener"><img loading="lazy" src="assets/piper.png" alt="PiperX lifts a strawberry over a light bulb and places both fruits on a plate. In the second sequence it opens the drawer, puts a strawberry inside and closes it."></a>
     </section>
-    <section id="extensions">
-      <div class="reading">
-        <h2>Follow-up experiments</h2>
-        <p>These simulations explore two questions beyond the tasks in the paper.</p>
-        <h3>ReHAM Reactive</h3>
-        <p>Can the robot act while the scene is changing? The agent sets the goal before motion starts. The harness tracks moving parts and updates its plan without another model call. For the T-shaped assembly, it measures incoming pieces and sets one aside until it finds a compatible stem and crossbar.</p>
-      </div>
-      <div class="grid extras">
-        <a class="clip" href="assets/belt.mp4" data-instruction="The gripper matches the motion of a part on a conveyor before closing."  aria-label="Play conveyor pickup with both camera views">
-          <span class="frame"><img src="assets/belt.jpg" loading="lazy" alt=""><svg aria-hidden="true"><use href="#play"/></svg></span>
-          <strong>Conveyor pickup</strong>
-        </a>
-        <a class="clip" href="assets/slot.mp4" data-instruction="The gripper adjusts both its position and its angle to fit a block into a rotating slot."  aria-label="Play rotating slot with both camera views">
-          <span class="frame"><img src="assets/slot.jpg" loading="lazy" alt=""><svg aria-hidden="true"><use href="#play"/></svg></span>
-          <strong>Rotating slot</strong>
-        </a>
-        <a class="clip" href="assets/assembly.mp4" data-instruction="The robot stores a crossbar, picks a shorter stem, then retrieves the crossbar and centers it over the stem."  aria-label="Play t-shaped assembly with both camera views">
-          <span class="frame"><img src="assets/assembly.jpg" loading="lazy" alt=""><svg aria-hidden="true"><use href="#play"/></svg></span>
-          <strong>T-shaped assembly</strong>
-        </a>
-      </div>
-      <div class="reading">
-        <h3>Mystery cabinet</h3>
-        <p>Can the robot discover how a door opens? These cabinets look identical. A short, force-limited pull reveals whether the handle swings outward or slides sideways. With a hidden latch, the robot encounters resistance and stops with the door still closed.</p>
-      </div>
-      <div class="grid extras">
-        <a class="clip" href="assets/hinge.mp4" data-instruction="The door swings out on the first pull. The gripper follows the arc and releases the handle."  aria-label="Play hinged door with both camera views">
-          <span class="frame"><img src="assets/hinge.jpg" loading="lazy" alt=""><svg aria-hidden="true"><use href="#play"/></svg></span>
-          <strong>Hinged door</strong>
-        </a>
-        <a class="clip" href="assets/slide.mp4" data-instruction="The handle shifts sideways during a test pull. The robot changes direction and slides the door open."  aria-label="Play sliding door with both camera views">
-          <span class="frame"><img src="assets/slide.jpg" loading="lazy" alt=""><svg aria-hidden="true"><use href="#play"/></svg></span>
-          <strong>Sliding door</strong>
-        </a>
-        <a class="clip" href="assets/latch.mp4" data-instruction="The latch resists the pull. The robot stops with the door closed."  aria-label="Play hidden latch with both camera views">
-          <span class="frame"><img src="assets/latch.jpg" loading="lazy" alt=""><svg aria-hidden="true"><use href="#play"/></svg></span>
-          <strong>Hidden latch</strong>
-        </a>
-      </div>
-    </section>
+    <div id="extensions">
+      <section id="reactive" aria-labelledby="reactive-heading">
+        <div class="reading">
+          <h2 id="reactive-heading">ReHAM Reactive</h2>
+          <p>Where will the target be when the gripper reaches it? In these simulations, the agent sets the goal before the robot moves. ReHAM Reactive uses live camera feedback to match a part’s speed on a conveyor or align a block with a rotating slot, without another model call.</p>
+        </div>
+        <div class="grid extras moving">
+          <a class="clip" href="assets/belt.mp4" data-instruction="The gripper matches the motion of a part on a conveyor before closing." aria-label="Play conveyor pickup with both camera views">
+            <span class="frame"><img src="assets/belt.jpg" loading="lazy" alt=""><svg aria-hidden="true"><use href="#play"/></svg></span>
+            <strong>Conveyor pickup</strong>
+          </a>
+          <a class="clip" href="assets/slot.mp4" data-instruction="The gripper adjusts both its position and its angle to fit a block into a rotating slot." aria-label="Play rotating slot with both camera views">
+            <span class="frame"><img src="assets/slot.jpg" loading="lazy" alt=""><svg aria-hidden="true"><use href="#play"/></svg></span>
+            <strong>Rotating slot</strong>
+          </a>
+        </div>
+      </section>
+      <section id="exploration" aria-labelledby="exploration-heading">
+        <div class="reading">
+          <h2 id="exploration-heading">Autonomous exploration with incomplete information</h2>
+          <p>Which pieces fit together? How does an unfamiliar door open? The instruction gives the goal, but the robot has to discover the answers as it acts. ReHAM uses visual and force feedback to choose the next action, check the outcome and revise its plan.</p>
+        </div>
+        <article class="assembly">
+          <div class="reading">
+            <h3>Online goal-state planning for assembly</h3>
+            <p>“Build a T” describes a geometric constraint. The stem must meet the midpoint of the crossbar at a right angle. The size of each incoming piece determines where it can fit.</p>
+            <p>ReHAM measures the first piece and sets it aside. Once it sees a longer piece, it can plan the layout. It places the crossbar, retrieves the shorter piece for the stem and checks the finished shape.</p>
+          </div>
+          <div class="extras">
+          <a class="clip" href="assets/assembly.mp4" data-instruction="The robot sets the first piece aside, places the crossbar, then retrieves the first piece and aligns it with the center of the crossbar." aria-label="Play T-shaped assembly with both camera views">
+            <span class="frame"><img src="assets/assembly.jpg?v=final" loading="lazy" alt=""><svg aria-hidden="true"><use href="#play"/></svg></span>
+            <strong>T-shaped assembly</strong>
+          </a>
+          </div>
+        </article>
+        <article>
+          <div class="reading">
+            <h3>Exploring an unknown mechanism</h3>
+            <p>Three cabinets look identical. ReHAM tries a short, force-limited pull and observes how the handle moves. When it swings outward, the gripper follows the hinge. When it shifts sideways, the robot changes direction and slides the door open. A hidden latch resists the pull, so the robot stops with the door closed.</p>
+          </div>
+          <div class="grid extras">
+          <a class="clip" href="assets/hinge.mp4" data-instruction="The door swings out on the first pull. The gripper follows the arc and releases the handle." aria-label="Play hinged door with both camera views">
+            <span class="frame"><img src="assets/hinge.jpg" loading="lazy" alt=""><svg aria-hidden="true"><use href="#play"/></svg></span>
+            <strong>Hinged door</strong>
+          </a>
+          <a class="clip" href="assets/slide.mp4" data-instruction="The handle shifts sideways during a test pull. The robot changes direction and slides the door open." aria-label="Play sliding door with both camera views">
+            <span class="frame"><img src="assets/slide.jpg" loading="lazy" alt=""><svg aria-hidden="true"><use href="#play"/></svg></span>
+            <strong>Sliding door</strong>
+          </a>
+          <a class="clip" href="assets/latch.mp4" data-instruction="The latch resists the pull. The robot stops with the door closed." aria-label="Play hidden latch with both camera views">
+            <span class="frame"><img src="assets/latch.jpg" loading="lazy" alt=""><svg aria-hidden="true"><use href="#play"/></svg></span>
+            <strong>Hidden latch</strong>
+          </a>
+          </div>
+        </article>
+      </section>
+    </div>
     <footer><a href="https://github.com/seanliu7081/Libero10-Collision/tree/337099c362ae88a94a0eca9155f03ecf3b65a4d4">LIBERO-10 Collision benchmark · 337099c</a><a href="#top">Back to top</a></footer>
   </main>
   <dialog aria-labelledby="video-title" aria-describedby="instruction">

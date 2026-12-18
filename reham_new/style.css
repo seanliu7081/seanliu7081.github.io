@@ -78,7 +78,16 @@ b{font-weight:620}
 .extras .frame{aspect-ratio:1.9}
 .extras img{object-fit:contain;background:#101214}
 .extras strong{font-size:.99rem}
-.extras+.reading{margin-top:2.6rem}
+.moving{grid-template-columns:repeat(2,minmax(0,1fr))}
+.moving .frame,.assembly .frame{aspect-ratio:640/348}
+.assembly{display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:center;margin:2rem 0 2.6rem}
+.assembly h3{margin:0}
+.assembly .reading{margin:0}
+@media(max-width:900px){
+  .assembly{display:block}
+  .assembly .reading{margin-inline:auto}
+  .assembly .extras{max-width:540px;margin:1.2rem auto 0}
+}
 footer{border-top:1px solid var(--rule);padding:1.6rem 0 2.5rem;font-size:.9rem;flex-wrap:wrap}
 dialog{color:inherit;width:min(1080px,94vw);max-width:none;max-height:95dvh;padding:1.35rem;border:0;border-radius:10px}
 dialog.wide{width:min(1470px,96vw)}
