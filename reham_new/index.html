@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ReHAM: Receding-Horizon Harness for Agentic Manipulation</title>
+  <meta name="description" content="How ReHAM combines foundation-model agents with motion planning and compliant control. View robot rollouts for all ten LIBERO-10 Collision tasks, a real-robot study, and follow-up experiments.">
+  <link rel="canonical" href="https://seanliu7081.github.io/reham_new/">
+  <link rel="preload" href="assets/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="script.js"></script>
+</head>
+<body>
+  <svg class="icons" width="0" height="0" aria-hidden="true">
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="M6 3v18l15-9Z" fill="currentColor"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path d="M5 4h5v16H5zm9 0h5v16h-5z" fill="currentColor"/></symbol>
+  </svg>
+  <main>
+    <header id="top">
+      <h1><span>ReHAM</span>: <span class="term">Receding-Horizon</span> Harness<br> for Agentic Manipulation</h1>
+      <p>ReHAM is a plug-and-play harness for robot manipulation. A foundation-model agent plans several motions per query. The harness checks paths and limits contact forces.</p>
+      <nav aria-label="On this page">
+        <a href="#demos">Demos</a>
+        <a href="#motivation">Motivation</a>
+        <a href="#design">System design</a>
+        <a href="#robot">Real robot</a>
+        <a href="#extensions">Extensions</a>
+        <a href="https://github.com/seanliu7081/Libero10-Collision">Benchmark</a>
+      </nav>
+    </header>
+    <section id="demos">
+      <div class="heading">
+        <h2>LIBERO-10 Collision</h2>
+        <button id="toggle" hidden><svg aria-hidden="true"><use href="#pause"/></svg><span>Pause videos</span></button>
+      </div>
+      <div class="grid featured">
+        <a class="clip" href="assets/libero/t09_ep001.mp4" data-instruction="Place the yellow and white mug in the microwave and close the door." data-meta="T09 · EP001 · 14 queries" aria-label="Play mug in microwave with both camera views">
+          <span class="frame"><video muted playsinline loop preload="none" poster="assets/libero/t09_ep001.jpg" aria-hidden="true"></video><svg aria-hidden="true"><use href="#expand"/></svg></span>
+          <strong>Mug in microwave</strong><small>T09 · EP001 · 14 queries</small>
+        </a>
+        <a class="clip" href="assets/libero/t03_ep008.mp4" data-instruction="Place the black bowl in the bottom drawer and close it." data-meta="T03 · EP008 · 10 queries" aria-label="Play bowl in drawer with both camera views">
+          <span class="frame"><video muted playsinline loop preload="none" poster="assets/libero/t03_ep008.jpg" aria-hidden="true"></video><svg aria-hidden="true"><use href="#expand"/></svg></span>
+          <strong>Bowl in drawer</strong><small>T03 · EP008 · 10 queries</small>
+        </a>
+        <a class="clip" href="assets/libero/t02_ep000.mp4" data-instruction="Turn on the stove and place the moka pot on it." data-meta="T02 · EP000 · 9 queries" aria-label="Play stove and moka pot with both camera views">
+          <span class="frame"><video muted playsinline loop preload="none" poster="assets/libero/t02_ep000.jpg" aria-hidden="true"></video><svg aria-hidden="true"><use href="#expand"/></svg></span>
+          <strong>Stove and moka pot</strong><small>T02 · EP000 · 9 queries</small>
+        </a>
+      </div>
+      <p class="note">Each clip shows one simulation at 3× speed, excluding model wait time. Select a clip for both camera views.</p>
+      <details id="more">
+        <summary><span>Show all 10 tasks</span></summary>
+        <div class="grid other">
+        <a class="clip" href="assets/libero/t04_ep009.mp4" data-instruction="Place the white mug on the left plate and the yellow and white mug on the right plate." data-meta="T04 · EP009 · 9 queries" aria-label="Play mugs on plates with both camera views">
+          <span class="frame"><img src="assets/libero/t04_ep009.jpg" loading="lazy" alt=""><svg aria-hidden="true"><use href="#play"/></svg></span>
+          <strong>Mugs on plates</strong><small>T04 · EP009 · 9 queries</small>
+        </a>
+        <a class="clip" href="assets/libero/t05_ep007.mp4" data-instruction="Place the book in the back compartment of the caddy." data-meta="T05 · EP007 · 11 queries" aria-label="Play book in caddy with both camera views">
+          <span class="frame"><img src="assets/libero/t05_ep007.jpg" loading="lazy" alt=""><svg aria-hidden="true"><use href="#play"/></svg></span>
+          <strong>Book in caddy</strong><small>T05 · EP007 · 11 queries</small>
+        </a>
+        <a class="clip" href="assets/libero/t06_ep000.mp4" data-instruction="Place the white mug on the plate and the chocolate pudding to its right." data-meta="T06 · EP000 · 9 queries" aria-label="Play mug and pudding with both camera views">
+          <span class="frame"><img src="assets/libero/t06_ep000.jpg" loading="lazy" alt=""><svg aria-hidden="true"><use href="#play"/></svg></span>
+          <strong>Mug and pudding</strong><small>T06 · EP000 · 9 queries</small>
+        </a>
+        <a class="clip" href="assets/libero/t08_ep002.mp4" data-instruction="Place both moka pots on the stove." data-meta="T08 · EP002 · 8 queries" aria-label="Play two moka pots with both camera views">
+          <span class="frame"><img src="assets/libero/t08_ep002.jpg" loading="lazy" alt=""><svg aria-hidden="true"><use href="#play"/></svg></span>
+          <strong>Two moka pots</strong><small>T08 · EP002 · 8 queries</small>
+        </a>
+        <a class="clip" href="assets/libero/t00_ep002.mp4" data-instruction="Place the alphabet soup and the tomato sauce in the basket." data-meta="T00 · EP002 · 9 queries" aria-label="Play soup and sauce with both camera views">
+          <span class="frame"><img src="assets/libero/t00_ep002.jpg" loading="lazy" alt=""><svg aria-hidden="true"><use href="#play"/></svg></span>
+          <strong>Soup and sauce</strong><small>T00 · EP002 · 9 queries</small>
+        </a>
+        <a class="clip" href="assets/libero/t01_ep006.mp4" data-instruction="Place the cream cheese and the butter in the basket." data-meta="T01 · EP006 · 8 queries" aria-label="Play cream cheese and butter with both camera views">
+          <span class="frame"><img src="assets/libero/t01_ep006.jpg" loading="lazy" alt=""><svg aria-hidden="true"><use href="#play"/></svg></span>
+          <strong>Cream cheese and butter</strong><small>T01 · EP006 · 8 queries</small>
+        </a>
+        <a class="clip" href="assets/libero/t07_ep003.mp4" data-instruction="Place the alphabet soup and the cream cheese in the basket." data-meta="T07 · EP003 · 9 queries" aria-label="Play soup and cream cheese with both camera views">
+          <span class="frame"><img src="assets/libero/t07_ep003.jpg" loading="lazy" alt=""><svg aria-hidden="true"><use href="#play"/></svg></span>
+          <strong>Soup and cream cheese</strong><small>T07 · EP003 · 9 queries</small>
+        </a>
+        </div>
+      </details>
+    </section>
+    <section id="motivation" class="reading">
+      <h2>Motivation</h2>
+      <p>How often should a robot ask a foundation model what to do next? Asking about every small movement takes time. Asking for the whole task in advance can leave the robot following a plan that no longer makes sense.</p>
+      <p>Consider putting a mug in a microwave. The arm and mug must clear the bottle on the table, but the hand has to touch the door to close it. If the mug catches at the opening, the robot needs to change its approach before it can close the door.</p>
+      <p>ReHAM lets the agent plan several moves per query and identify where it expects contact. The robot handles small corrections locally. When it stops, the agent can use the reason for the stop to avoid repeating the same attempt.</p>
+    </section>
+    <section id="design">
+      <div class="reading">
+        <h2>System design</h2>
+        <p>The agent works from a language instruction, camera views and the robot’s current state. It selects points in the images, and the harness uses depth to measure their positions in 3D. The agent then specifies a short sequence of targets and marks each motion as <b class="transit">transit</b> or <b class="contact">contact</b>.</p>
+      </div>
+      <figure class="loop">
+        <div class="flow">
+          <div class="node agent"><strong>Foundation-model agent</strong><span>Choose targets, motion types and a checkpoint.</span></div>
+          <div class="node harness"><strong>Execution harness</strong><span>Locate targets in 3D, check the request and route each move.</span></div>
+          <div class="modes">
+            <div class="node transit"><strong>Transit · TRACE planner</strong><span>Check clearance for the arm and any object it carries.</span></div>
+            <div class="node contact"><strong>Contact · Compliant controller</strong><span>Follow the mechanism while limiting force and monitoring progress.</span></div>
+          </div>
+        </div>
+        <figcaption>At a checkpoint or stop, return fresh images and an execution report to the agent.</figcaption>
+      </figure>
+      <div class="reading">
+        <p>During transit, the planner looks for a collision-free path through the observed scene. During contact, the controller lets a drawer rail guide the hand in a straight line or a knob guide it around an axis. The palm and arm still need clearance.</p>
+        <p>If the robot reaches a checkpoint, loses its grasp or meets unexpected resistance, the harness discards the remaining moves. The agent plans again from the state the robot actually reached.</p>
+        <h3>Replanning during the microwave task</h3>
+      </div>
+      <div class="sequence">
+        <figure><img loading="lazy" src="assets/grasp.jpg" alt="Gripper around the yellow handle beside a bottle."><figcaption><b>Grasp.</b> The agent picks the handle and checks that the mug lifts with the hand.</figcaption></figure>
+        <figure><img loading="lazy" src="assets/route.jpg" alt="Recorded 3D scene showing the planned path over the obstacle."><figcaption><b>Transit.</b> TRACE checks the path of the arm and mug past the bottle.</figcaption></figure>
+        <figure><img loading="lazy" src="assets/stop.jpg" alt="The palm close to the top of the microwave opening."><figcaption><b>Stop and replan.</b> The palm nears the roof. The agent lowers the mug and pushes it inside.</figcaption></figure>
+        <figure><img loading="lazy" src="assets/door.jpg" alt="The gripper pushing the hinged microwave door."><figcaption><b>Contact.</b> Short pushes follow the hinge until the door closes.</figcaption></figure>
+      </div>
+      <p class="note">The paper follows this episode through 14 model queries. <a id="replay" href="assets/libero/t09_ep001.mp4">Replay the episode</a></p>
+    </section>
+    <section id="robot">
+      <div class="reading">
+        <h2>Real robot</h2>
+        <p>On a six-axis PiperX arm, we tested the same division of labor in two tabletop tasks. Carrying fruit past a light bulb requires clearance. Putting a strawberry in a drawer requires the gripper to maintain contact as the drawer slides.</p>
+      </div>
+      <a class="photo" href="assets/piper.png" target="_blank" rel="noopener"><img loading="lazy" src="assets/piper.png" alt="PiperX lifts a strawberry over a light bulb and places both fruits on a plate. In the second sequence it opens the drawer, puts a strawberry inside and closes it."></a>
+    </section>
+    <section id="extensions">
+      <div class="reading">
+        <h2>Follow-up experiments</h2>
+        <p>These simulations explore two questions beyond the tasks in the paper.</p>
+        <h3>ReHAM Reactive</h3>
+        <p>Can the robot act while the scene is changing? The agent sets the goal before motion starts. The harness tracks moving parts and updates its plan without another model call. For the T-shaped assembly, it measures incoming pieces and sets one aside until it finds a compatible stem and crossbar.</p>
+      </div>
+      <div class="grid extras">
+        <a class="clip" href="assets/belt.mp4" data-instruction="The gripper matches the motion of a part on a conveyor before closing."  aria-label="Play conveyor pickup with both camera views">
+          <span class="frame"><img src="assets/belt.jpg" loading="lazy" alt=""><svg aria-hidden="true"><use href="#play"/></svg></span>
+          <strong>Conveyor pickup</strong>
+        </a>
+        <a class="clip" href="assets/slot.mp4" data-instruction="The gripper adjusts both its position and its angle to fit a block into a rotating slot."  aria-label="Play rotating slot with both camera views">
+          <span class="frame"><img src="assets/slot.jpg" loading="lazy" alt=""><svg aria-hidden="true"><use href="#play"/></svg></span>
+          <strong>Rotating slot</strong>
+        </a>
+        <a class="clip" href="assets/assembly.mp4" data-instruction="The robot stores a crossbar, picks a shorter stem, then retrieves the crossbar and centers it over the stem."  aria-label="Play t-shaped assembly with both camera views">
+          <span class="frame"><img src="assets/assembly.jpg" loading="lazy" alt=""><svg aria-hidden="true"><use href="#play"/></svg></span>
+          <strong>T-shaped assembly</strong>
+        </a>
+      </div>
+      <div class="reading">
+        <h3>Mystery cabinet</h3>
+        <p>Can the robot discover how a door opens? These cabinets look identical. A short, force-limited pull reveals whether the handle swings outward or slides sideways. With a hidden latch, the robot encounters resistance and stops with the door still closed.</p>
+      </div>
+      <div class="grid extras">
+        <a class="clip" href="assets/hinge.mp4" data-instruction="The door swings out on the first pull. The gripper follows the arc and releases the handle."  aria-label="Play hinged door with both camera views">
+          <span class="frame"><img src="assets/hinge.jpg" loading="lazy" alt=""><svg aria-hidden="true"><use href="#play"/></svg></span>
+          <strong>Hinged door</strong>
+        </a>
+        <a class="clip" href="assets/slide.mp4" data-instruction="The handle shifts sideways during a test pull. The robot changes direction and slides the door open."  aria-label="Play sliding door with both camera views">
+          <span class="frame"><img src="assets/slide.jpg" loading="lazy" alt=""><svg aria-hidden="true"><use href="#play"/></svg></span>
+          <strong>Sliding door</strong>
+        </a>
+        <a class="clip" href="assets/latch.mp4" data-instruction="The latch resists the pull. The robot stops with the door closed."  aria-label="Play hidden latch with both camera views">
+          <span class="frame"><img src="assets/latch.jpg" loading="lazy" alt=""><svg aria-hidden="true"><use href="#play"/></svg></span>
+          <strong>Hidden latch</strong>
+        </a>
+      </div>
+    </section>
+    <footer><a href="https://github.com/seanliu7081/Libero10-Collision/tree/337099c362ae88a94a0eca9155f03ecf3b65a4d4">LIBERO-10 Collision benchmark · 337099c</a><a href="#top">Back to top</a></footer>
+  </main>
+  <dialog aria-labelledby="video-title" aria-describedby="instruction">
+    <div class="heading"><h2 id="video-title"></h2><button id="close" aria-label="Close video" autofocus>×</button></div>
+    <p id="instruction"></p>
+    <video id="player" muted controls playsinline loop aria-label="External camera on the left and wrist camera on the right"></video>
+    <div class="info"><span id="metadata"></span><label>Playback <select aria-label="Playback speed"><option value="1">3×</option><option value="0.66666667">2×</option><option value="0.33333333">1×</option></select></label></div>
+  </dialog>
+</body>
+</html>
